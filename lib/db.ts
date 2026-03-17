@@ -1,0 +1,147 @@
+import { supabase } from './supabase'
+import type { Expo, Product, GoalSettings, ProcessedData, DayData, ProcessedProduct } from './types'
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+async function uid(): Promise<string> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Not authenticated')
+  return user.id
+}
+
+// ─── Expos ────────────────────────────────────────────────────────────────────
+
+export async function getExpos(): Promise<Expo[]> {
+  const { data, error } = await supabase
+    .from('expos')
+    .select('id, name, imported_at, data')
+    .order('imported_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []).map(r => ({
+    id: r.id,
+    name: r.name,
+    importedAt: new Date(r.imported_at).getTime(),
+    data: r.data as ProcessedData,
+  }))
+}
+
+export async function upsertExpo(expo: Expo): Promise<void> {
+  const userId = await uid()
+  const { error } = await supabase.from('expos').upsert({
+    id: expo.id,
+    user_id: userId,
+    name: expo.name,
+    imported_at: new Date(expo.importedAt).toISOString(),
+    data: expo.data,
+  })
+  if (error) throw error
+}
+
+export async function deleteExpoById(id: string): Promise<void> {
+  const { error } = await supabase.from('expos').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ─── Products ─────────────────────────────────────────────────────────────────
+
+export async function getProducts(): Promise<Product[]> {
+  const { data, error } = await supabase
+    .from('products')
+    .select('id, name, price, category')
+    .order('name')
+  if (error) throw error
+  return (data ?? []) as Product[]
+}
+
+export async function insertProduct(product: Product): Promise<void> {
+  const userId = await uid()
+  const { error } = await supabase.from('products').insert({
+    id: product.id,
+    user_id: userId,
+    name: product.name,
+    price: product.price,
+    category: product.category,
+  })
+  if (error) throw error
+}
+
+export async function updateProduct(id: string, data: Omit<Product, 'id'>): Promise<void> {
+  const { error } = await supabase.from('products').update(data).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+  const { error } = await supabase.from('products').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ─── Settings ─────────────────────────────────────────────────────────────────
+
+export async function getSettings(): Promise<{ goal: GoalSettings; activeExpoId: string | null }> {
+  const { data } = await supabase
+    .from('user_settings')
+    .select('goal_target, goal_enabled, active_expo_id')
+    .maybeSingle()
+  if (!data) return { goal: { target: 1000, enabled: false }, activeExpoId: null }
+  return {
+    goal: { target: Number(data.goal_target), enabled: data.goal_enabled },
+    activeExpoId: data.active_expo_id ?? null,
+  }
+}
+
+export async function saveSettings(goal: GoalSettings, activeExpoId: string | null): Promise<void> {
+  const userId = await uid()
+  const { error } = await supabase.from('user_settings').upsert({
+    user_id: userId,
+    goal_target: goal.target,
+    goal_enabled: goal.enabled,
+    active_expo_id: activeExpoId,
+    updated_at: new Date().toISOString(),
+  })
+  if (error) throw error
+}
+
+// ─── Merge Logic ──────────────────────────────────────────────────────────────
+
+export function mergeExpoData(existing: ProcessedData, incoming: ProcessedData): ProcessedData {
+  const dayMap = new Map<string, DayData>()
+  for (const d of existing.days) dayMap.set(d.date, d)
+  for (const d of incoming.days) dayMap.set(d.date, d)
+  const days = Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date))
+
+  const productMap = new Map<string, ProcessedProduct>()
+  for (const p of existing.products) productMap.set(p.baseName, { ...p })
+  for (const p of incoming.products) productMap.set(p.baseName, { ...p })
+  const products = Array.from(productMap.values()).sort((a, b) => b.totalRevenue - a.totalRevenue)
+
+  const SIZE_ORDER = ['XS','S','M','L','XL','2XL','3XL','S/M','M/L','LXL',
+    'UK6','UK7','UK8','UK9','UK10','UK11','UK12','UK13','UK14','NO SIZE']
+  const usedSizes = new Set<string>()
+  products.forEach(p => Object.keys(p.sizeBreakdown).forEach(s => usedSizes.add(s)))
+  const allSizes = SIZE_ORDER.filter(s => usedSizes.has(s))
+
+  const totalRevenue      = products.reduce((s, p) => s + p.totalRevenue, 0)
+  const totalUnits        = products.reduce((s, p) => s + p.totalUnits, 0)
+  const totalTransactions = products.reduce((s, p) => s + p.transactions, 0)
+
+  const catMap = new Map<string, { units: number; revenue: number }>()
+  const genMap = new Map<string, { units: number; revenue: number }>()
+  for (const p of products) {
+    if (!catMap.has(p.category)) catMap.set(p.category, { units: 0, revenue: 0 })
+    catMap.get(p.category)!.units += p.totalUnits; catMap.get(p.category)!.revenue += p.totalRevenue
+    if (!genMap.has(p.gender)) genMap.set(p.gender, { units: 0, revenue: 0 })
+    genMap.get(p.gender)!.units += p.totalUnits; genMap.get(p.gender)!.revenue += p.totalRevenue
+  }
+  const topSellers = [...products].sort((a, b) => b.totalUnits - a.totalUnits).slice(0, 7)
+    .map(p => ({ baseName: p.baseName, totalUnits: p.totalUnits, totalRevenue: p.totalRevenue, gender: p.gender }))
+
+  return {
+    products, allSizes, days,
+    summary: {
+      totalRevenue, totalUnits, totalTransactions,
+      byCategory: Array.from(catMap.entries()).map(([category, v]) => ({ category, ...v })).sort((a, b) => b.revenue - a.revenue),
+      byGender:   Array.from(genMap.entries()).map(([gender, v])   => ({ gender, ...v })),
+      topSellers,
+    },
+  }
+}

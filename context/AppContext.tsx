@@ -1,26 +1,36 @@
 'use client'
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
-import { Product, GoalSettings, Expo, ProcessedData } from '@/lib/types'
-import * as storage from '@/lib/storage'
+import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
+import * as db from '@/lib/db'
 import { genId } from '@/lib/utils'
+import type { Product, GoalSettings, Expo, ProcessedData } from '@/lib/types'
 
 export type ToastType = 'success' | 'error' | 'milestone'
 interface ToastState { msg: string; type: ToastType; id: number }
 
 interface AppContextValue {
+  // Auth
+  user: User | null
+  loadingAuth: boolean
+  loadingData: boolean
+  signIn: (email: string, password: string) => Promise<{ error: string | null }>
+  signUp: (email: string, password: string) => Promise<{ error: string | null }>
+  signOut: () => Promise<void>
+
   // Expos
   expos: Expo[]
   activeExpo: Expo | null
   setActiveExpoId: (id: string | null) => void
-  saveExpo: (id: string, name: string, data: ProcessedData, mode: 'new' | 'overwrite' | 'merge') => void
-  deleteExpo: (id: string) => void
-  renameExpo: (id: string, name: string) => void
+  saveExpo: (id: string, name: string, data: ProcessedData, mode: 'new' | 'overwrite' | 'merge') => Promise<void>
+  deleteExpo: (id: string) => Promise<void>
+  renameExpo: (id: string, name: string) => Promise<void>
 
   // Products
   products: Product[]
-  addProduct: (data: Omit<Product, 'id'>) => void
-  updateProduct: (id: string, data: Omit<Product, 'id'>) => void
-  deleteProduct: (id: string) => void
+  addProduct: (data: Omit<Product, 'id'>) => Promise<Product>
+  updateProduct: (id: string, data: Omit<Product, 'id'>) => Promise<void>
+  deleteProduct: (id: string) => Promise<void>
 
   // Toast
   toast: ToastState | null
@@ -28,121 +38,181 @@ interface AppContextValue {
 
   // Goal
   goal: GoalSettings
-  setGoal: (g: GoalSettings) => void
+  setGoal: (g: GoalSettings) => Promise<void>
 }
 
 const AppContext = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts]         = useState<Product[]>([])
-  const [expos, setExpos]               = useState<Expo[]>([])
-  const [activeExpoId, setActiveExpoIdState] = useState<string | null>(null)
-  const [toast, setToast]               = useState<ToastState | null>(null)
-  const [toastTimer, setToastTimer]     = useState<ReturnType<typeof setTimeout> | null>(null)
-  const [goal, setGoalState]            = useState<GoalSettings>({ target: 1000, enabled: false })
+  const [user, setUser]               = useState<User | null>(null)
+  const [loadingAuth, setLoadingAuth] = useState(true)
+  const [loadingData, setLoadingData] = useState(false)
 
-  useEffect(() => {
-    storage.seedIfEmpty()
-    setProducts(storage.getProducts())
-    const stored = storage.getExpos()
-    setExpos(stored)
-    const storedActive = storage.getActiveExpoId()
-    // Auto-select most recent expo if saved id is gone
-    if (storedActive && stored.find(e => e.id === storedActive)) {
-      setActiveExpoIdState(storedActive)
-    } else if (stored.length > 0) {
-      const latest = [...stored].sort((a, b) => b.importedAt - a.importedAt)[0]
-      storage.setActiveExpoId(latest.id)
-      setActiveExpoIdState(latest.id)
-    }
-    setGoalState(storage.getGoal())
-  }, [])
+  const [expos, setExpos]                       = useState<Expo[]>([])
+  const [activeExpoId, setActiveExpoIdState]    = useState<string | null>(null)
+  const [products, setProducts]                 = useState<Product[]>([])
+  const [goal, setGoalState]                    = useState<GoalSettings>({ target: 1000, enabled: false })
+  const [toast, setToast]                       = useState<ToastState | null>(null)
+  const [toastTimer, setToastTimer]             = useState<ReturnType<typeof setTimeout> | null>(null)
+
+  // Refs so callbacks always see latest values without re-creating
+  const goalRef         = useRef(goal)
+  const activeExpoIdRef = useRef(activeExpoId)
+  const exposRef        = useRef(expos)
+  useEffect(() => { goalRef.current = goal },               [goal])
+  useEffect(() => { activeExpoIdRef.current = activeExpoId }, [activeExpoId])
+  useEffect(() => { exposRef.current = expos },             [expos])
 
   const activeExpo = expos.find(e => e.id === activeExpoId) ?? null
+
+  // ─── Load user data ────────────────────────────────────────────────────────
+
+  const loadUserData = useCallback(async () => {
+    setLoadingData(true)
+    try {
+      const [expoList, productList, settings] = await Promise.all([
+        db.getExpos(),
+        db.getProducts(),
+        db.getSettings(),
+      ])
+      setExpos(expoList)
+      setProducts(productList)
+      setGoalState(settings.goal)
+      goalRef.current = settings.goal
+
+      const activeId = settings.activeExpoId && expoList.find(e => e.id === settings.activeExpoId)
+        ? settings.activeExpoId
+        : expoList.length > 0 ? expoList[0].id : null
+      setActiveExpoIdState(activeId)
+      activeExpoIdRef.current = activeId
+    } catch (err) {
+      console.error('Failed to load data:', err)
+    } finally {
+      setLoadingData(false)
+    }
+  }, [])
+
+  // ─── Auth ──────────────────────────────────────────────────────────────────
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null)
+      setLoadingAuth(false)
+      if (session?.user) loadUserData()
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null)
+      if (session?.user) {
+        loadUserData()
+      } else {
+        setExpos([]); setProducts([]); setActiveExpoIdState(null)
+        setGoalState({ target: 1000, enabled: false })
+      }
+    })
+    return () => subscription.unsubscribe()
+  }, [loadUserData])
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    return { error: error?.message ?? null }
+  }, [])
+
+  const signUp = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signUp({ email, password })
+    return { error: error?.message ?? null }
+  }, [])
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut()
+  }, [])
+
+  // ─── Toast ─────────────────────────────────────────────────────────────────
 
   const showToast = useCallback((msg: string, type: ToastType = 'success') => {
     setToast({ msg, type, id: Date.now() })
     if (toastTimer) clearTimeout(toastTimer)
-    const duration = type === 'milestone' ? 4500 : 3000
-    const t = setTimeout(() => setToast(null), duration)
+    const t = setTimeout(() => setToast(null), type === 'milestone' ? 4500 : 3000)
     setToastTimer(t)
   }, [toastTimer])
 
+  // ─── Expos ─────────────────────────────────────────────────────────────────
+
   const setActiveExpoId = useCallback((id: string | null) => {
-    storage.setActiveExpoId(id)
     setActiveExpoIdState(id)
+    db.saveSettings(goalRef.current, id).catch(console.error)
   }, [])
 
-  const saveExpo = useCallback((id: string, name: string, data: ProcessedData, mode: 'new' | 'overwrite' | 'merge') => {
+  const saveExpo = useCallback(async (id: string, name: string, data: ProcessedData, mode: 'new' | 'overwrite' | 'merge') => {
+    let expo: Expo
     if (mode === 'new') {
-      const expo: Expo = { id: id || genId(), name, importedAt: Date.now(), data }
-      storage.upsertExpo(expo)
-      const updated = storage.getExpos()
-      setExpos(updated)
-      storage.setActiveExpoId(expo.id)
-      setActiveExpoIdState(expo.id)
+      expo = { id: id || genId(), name, importedAt: Date.now(), data }
     } else if (mode === 'overwrite') {
-      const existing = storage.getExpos().find(e => e.id === id)
+      const existing = exposRef.current.find(e => e.id === id)
+      expo = { ...(existing ?? { id, importedAt: Date.now() }), name, importedAt: Date.now(), data }
+    } else {
+      const existing = exposRef.current.find(e => e.id === id)
       if (!existing) return
-      const expo: Expo = { ...existing, name, importedAt: Date.now(), data }
-      storage.upsertExpo(expo)
-      setExpos(storage.getExpos())
-      storage.setActiveExpoId(id)
-      setActiveExpoIdState(id)
-    } else if (mode === 'merge') {
-      const existing = storage.getExpos().find(e => e.id === id)
-      if (!existing) return
-      const merged = storage.mergeExpoData(existing.data, data)
-      const expo: Expo = { ...existing, name, importedAt: Date.now(), data: merged }
-      storage.upsertExpo(expo)
-      setExpos(storage.getExpos())
-      storage.setActiveExpoId(id)
-      setActiveExpoIdState(id)
+      expo = { ...existing, name, importedAt: Date.now(), data: db.mergeExpoData(existing.data, data) }
     }
+
+    // Optimistic update
+    setExpos(prev => {
+      const idx = prev.findIndex(e => e.id === expo.id)
+      return idx >= 0 ? prev.map((e, i) => i === idx ? expo : e) : [...prev, expo]
+    })
+    setActiveExpoIdState(expo.id)
+
+    await db.upsertExpo(expo)
+    await db.saveSettings(goalRef.current, expo.id).catch(console.error)
   }, [])
 
-  const deleteExpo = useCallback((id: string) => {
-    storage.deleteExpoById(id)
-    const remaining = storage.getExpos()
+  const deleteExpo = useCallback(async (id: string) => {
+    const remaining = exposRef.current.filter(e => e.id !== id)
     setExpos(remaining)
-    if (activeExpoId === id) {
-      const newActive = remaining.length > 0
-        ? [...remaining].sort((a, b) => b.importedAt - a.importedAt)[0].id
-        : null
-      storage.setActiveExpoId(newActive)
-      setActiveExpoIdState(newActive)
-    }
-  }, [activeExpoId])
-
-  const renameExpo = useCallback((id: string, name: string) => {
-    const list = storage.getExpos()
-    const idx = list.findIndex(e => e.id === id)
-    if (idx < 0) return
-    list[idx] = { ...list[idx], name }
-    storage.saveExpos(list)
-    setExpos(storage.getExpos())
+    const newActive = activeExpoIdRef.current === id
+      ? (remaining.length > 0 ? remaining[0].id : null)
+      : activeExpoIdRef.current
+    setActiveExpoIdState(newActive)
+    await db.deleteExpoById(id)
+    await db.saveSettings(goalRef.current, newActive).catch(console.error)
   }, [])
 
-  const setGoal = useCallback((g: GoalSettings) => {
-    storage.saveGoal(g)
+  const renameExpo = useCallback(async (id: string, name: string) => {
+    setExpos(prev => prev.map(e => e.id === id ? { ...e, name } : e))
+    const expo = exposRef.current.find(e => e.id === id)
+    if (expo) await db.upsertExpo({ ...expo, name })
+  }, [])
+
+  // ─── Products ──────────────────────────────────────────────────────────────
+
+  const addProduct = useCallback(async (data: Omit<Product, 'id'>): Promise<Product> => {
+    const product: Product = { id: genId(), ...data }
+    setProducts(prev => [...prev, product])
+    await db.insertProduct(product)
+    return product
+  }, [])
+
+  const updateProduct = useCallback(async (id: string, data: Omit<Product, 'id'>) => {
+    setProducts(prev => prev.map(p => p.id === id ? { ...p, ...data } : p))
+    await db.updateProduct(id, data)
+  }, [])
+
+  const deleteProduct = useCallback(async (id: string) => {
+    setProducts(prev => prev.filter(p => p.id !== id))
+    await db.deleteProduct(id)
+  }, [])
+
+  // ─── Goal ──────────────────────────────────────────────────────────────────
+
+  const setGoal = useCallback(async (g: GoalSettings) => {
     setGoalState(g)
-  }, [])
-
-  const addProduct = useCallback((data: Omit<Product, 'id'>) => {
-    storage.addProduct(data)
-    setProducts(storage.getProducts())
-  }, [])
-  const updateProduct = useCallback((id: string, data: Omit<Product, 'id'>) => {
-    storage.updateProduct(id, data)
-    setProducts(storage.getProducts())
-  }, [])
-  const deleteProduct = useCallback((id: string) => {
-    storage.deleteProduct(id)
-    setProducts(storage.getProducts())
+    await db.saveSettings(g, activeExpoIdRef.current).catch(console.error)
   }, [])
 
   return (
     <AppContext.Provider value={{
+      user, loadingAuth, loadingData, signIn, signUp, signOut,
       expos, activeExpo, setActiveExpoId, saveExpo, deleteExpo, renameExpo,
       products, addProduct, updateProduct, deleteProduct,
       toast, showToast,

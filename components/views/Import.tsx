@@ -83,7 +83,7 @@ export default function Import({ onNavigate }: Props) {
     if (file) processFile(file)
   }
 
-  function handleSave() {
+  async function handleSave() {
     if (!result) return
     setSaving(true)
 
@@ -95,12 +95,12 @@ export default function Import({ onNavigate }: Props) {
     let added = 0
     for (const p of result.products) {
       if (!existingNames.has(p.baseName.toLowerCase())) {
-        addProduct({ name: p.baseName, price: p.unitPrice, category: mapCategory(p.category) })
+        await addProduct({ name: p.baseName, price: p.unitPrice, category: mapCategory(p.category) })
         added++
       }
     }
 
-    saveExpo(id, name, result, saveMode)
+    await saveExpo(id, name, result, saveMode)
 
     setSaving(false)
     showToast(`Expo "${name}" saved${added > 0 ? ` · ${added} product${added > 1 ? 's' : ''} added` : ''}`, 'success')

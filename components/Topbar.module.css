@@ -137,6 +137,38 @@
 .expoDropBtn:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
 .expoDropDel:hover { background: rgba(248,113,113,0.15); color: var(--danger); }
 
+/* ─── User Menu ──────────────────────────────────────────────────────────── */
+.userMenu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+.userEmail {
+  font-size: 12px;
+  color: var(--text-secondary);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.signOutBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+.signOutBtn:hover { background: rgba(248,113,113,0.1); color: var(--danger); border-color: var(--danger); }
+
 /* ─── Clock ───────────────────────────────────────────────────────────────── */
 .clock {
   color: var(--text-secondary);

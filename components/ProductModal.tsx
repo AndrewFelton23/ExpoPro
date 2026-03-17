@@ -27,15 +27,15 @@ export default function ProductModal({ editId, onClose }: Props) {
     }
   }, [editId, products])
 
-  function handleSave() {
+  async function handleSave() {
     if (!name.trim()) { showToast('Please enter a product name', 'error'); return }
     const parsedPrice = parseFloat(price)
     if (isNaN(parsedPrice) || parsedPrice < 0) { showToast('Please enter a valid price', 'error'); return }
     if (isEdit && editId) {
-      updateProduct(editId, { name: name.trim(), price: parsedPrice, category })
+      await updateProduct(editId, { name: name.trim(), price: parsedPrice, category })
       showToast('Product updated', 'success')
     } else {
-      addProduct({ name: name.trim(), price: parsedPrice, category })
+      await addProduct({ name: name.trim(), price: parsedPrice, category })
       showToast('Product added', 'success')
     }
     onClose()

@@ -32,8 +32,8 @@ export default function Products() {
     return list
   }, [products, catFilter, search])
 
-  function handleDelete(id: string) {
-    deleteProduct(id)
+  async function handleDelete(id: string) {
+    await deleteProduct(id)
     showToast('Product deleted', 'success')
     setConfirmId(null)
   }

@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { useApp } from '@/context/AppContext'
 import styles from './AppShell.module.css'
 import Topbar from './Topbar'
 import Sidebar from './Sidebar'
@@ -7,11 +8,31 @@ import Dashboard from './views/Dashboard'
 import Products from './views/Products'
 import Import from './views/Import'
 import Toast from './Toast'
+import Auth from './Auth'
 
 export type View = 'dashboard' | 'products' | 'import'
 
 export default function AppShell() {
+  const { user, loadingAuth, loadingData } = useApp()
   const [view, setView] = useState<View>('dashboard')
+
+  // Checking session
+  if (loadingAuth) {
+    return (
+      <div className={styles.fullscreenLoader}>
+        <div className={styles.loaderLogo}>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          Graphly
+        </div>
+        <div className={styles.loaderSpinner} />
+      </div>
+    )
+  }
+
+  // Not logged in
+  if (!user) return <Auth />
 
   const navigate = (v: View) => setView(v)
 
@@ -21,13 +42,21 @@ export default function AppShell() {
         <Topbar />
         <Sidebar current={view} onNavigate={navigate} />
         <main className={styles.main}>
-          {view === 'dashboard' && <Dashboard onNavigate={navigate} />}
-          {view === 'products'  && <Products />}
-          {view === 'import'    && <Import onNavigate={navigate} />}
+          {loadingData ? (
+            <div className={styles.dataLoader}>
+              <div className={styles.loaderSpinner} />
+              <span>Loading your data…</span>
+            </div>
+          ) : (
+            <>
+              {view === 'dashboard' && <Dashboard onNavigate={navigate} />}
+              {view === 'products'  && <Products />}
+              {view === 'import'    && <Import onNavigate={navigate} />}
+            </>
+          )}
         </main>
       </div>
 
-      {/* Bottom nav for mobile */}
       <nav className={styles.bottomNav}>
         {NAV_ITEMS.map(item => (
           <button
