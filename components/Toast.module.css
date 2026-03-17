@@ -1,0 +1,36 @@
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 200;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  max-width: 320px;
+  pointer-events: none;
+}
+.show    { transform: translateY(0); opacity: 1; }
+.success { border-color: var(--success); }
+.error   { border-color: var(--danger); }
+.milestone {
+  border-color: var(--warning);
+  background: rgba(251, 191, 36, 0.08);
+  font-weight: 600;
+}
+.icon { font-size: 15px; }
+.success .icon  { color: var(--success); }
+.error .icon    { color: var(--danger); }
+.milestone .icon { color: var(--warning); }
+
+@media (max-width: 768px) {
+  .toast { bottom: 72px; }
+}

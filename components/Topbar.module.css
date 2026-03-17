@@ -1,0 +1,154 @@
+.topbar {
+  grid-column: 1 / -1;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 12px;
+  z-index: 100;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text-primary);
+}
+.logo svg { color: var(--accent); }
+.spacer { flex: 1; }
+
+/* ─── Expo Selector ─────────────────────────────────────────────────────────── */
+
+.expoSelector {
+  position: relative;
+}
+
+.expoToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  max-width: 220px;
+}
+.expoToggle:hover { border-color: var(--accent); background: var(--accent-dim); }
+.expoToggleOpen  { border-color: var(--accent); background: var(--accent-dim); }
+
+.expoToggleName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+
+.expoNameInput {
+  background: none;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--text-primary);
+  padding: 6px 12px;
+  font-size: 13px;
+  outline: none;
+  width: 200px;
+}
+
+.expoDropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 260px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  overflow: hidden;
+  z-index: 200;
+}
+.expoDropHeader {
+  padding: 10px 14px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+.expoDropItem {
+  display: flex;
+  align-items: center;
+  padding: 2px 8px 2px 4px;
+  gap: 2px;
+  transition: background 0.1s;
+}
+.expoDropItem:hover { background: rgba(255,255,255,0.04); }
+.expoDropActive { background: var(--accent-dim); }
+
+.expoDropName {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 6px;
+  gap: 2px;
+}
+.expoDropMeta {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.expoDropActions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.expoDropItem:hover .expoDropActions { opacity: 1; }
+
+.expoDropBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.expoDropBtn:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+.expoDropDel:hover { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+/* ─── Clock ───────────────────────────────────────────────────────────────── */
+.clock {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  min-width: 72px;
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .topbar { grid-column: 1; padding: 0 16px; gap: 8px; }
+  .clock { display: none; }
+  .expoToggle { max-width: 140px; }
+  .expoToggleName { max-width: 100px; }
+}

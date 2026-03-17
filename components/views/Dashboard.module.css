@@ -1,0 +1,389 @@
+.page {
+  padding: 0 0 48px;
+}
+
+/* ─── Empty State ─────────────────────────────────────────────────────────── */
+.emptyPage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 14px;
+  text-align: center;
+}
+.emptyIcon { color: var(--accent); opacity: 0.5; }
+.emptyTitle { font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 0; }
+.emptySub   { font-size: 14px; color: var(--text-secondary); margin: 0; max-width: 340px; }
+.emptyImportBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 11px 24px;
+  border-radius: 10px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.emptyImportBtn:hover { opacity: 0.88; }
+
+/* ─── Expo Header ────────────────────────────────────────────────────────── */
+.expoHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.expoName {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+  letter-spacing: -0.3px;
+}
+.expoDetails {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+.metaDot { opacity: 0.4; }
+
+/* ─── Section Title ──────────────────────────────────────────────────────── */
+.sectionTitle {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin: 32px 0 14px;
+}
+
+/* ─── Hero Stats ─────────────────────────────────────────────────────────── */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.statCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.statCard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+}
+.blue::before   { background: #4f8ef7; }
+.green::before  { background: #34d399; }
+.yellow::before { background: #fbbf24; }
+.teal::before   { background: #2dd4bf; }
+
+.statLabel { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 8px; }
+.statValue { font-size: 26px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+.statSub   { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+/* ─── Peak Day Spotlight ─────────────────────────────────────────────────── */
+.peakSpotlight {
+  background: linear-gradient(135deg, rgba(79,142,247,0.12) 0%, rgba(79,142,247,0.04) 100%);
+  border: 1px solid rgba(79,142,247,0.3);
+  border-radius: 16px;
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.peakSpotlight::after {
+  content: '';
+  position: absolute;
+  right: -40px; top: -40px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(79,142,247,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.peakBadge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid rgba(79,142,247,0.3);
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin-bottom: 10px;
+}
+.peakDay {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.peakRevenue {
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -1.5px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 10px;
+}
+.peakStats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.peakDot { opacity: 0.4; }
+.peakVsAvg {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #34d399;
+}
+
+/* ─── Cards ──────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 14px;
+}
+.cardTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.chartWrap { height: 220px; }
+
+/* ─── Day Selector ───────────────────────────────────────────────────────── */
+.daySelector {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.daySelectorBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  position: relative;
+  min-width: 100px;
+}
+.daySelectorBtn:hover { border-color: var(--accent); background: var(--accent-dim); }
+.daySelectorActive    { border-color: var(--accent); background: var(--accent-dim); color: var(--text-primary); }
+.daySelectorPeak      { border-color: rgba(79,142,247,0.4); }
+.daySelectorLabel { font-size: 13px; font-weight: 600; }
+.daySelectorRev   { font-size: 12px; font-variant-numeric: tabular-nums; }
+.peakPill {
+  position: absolute;
+  top: -8px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* ─── Day Analysis Grid ──────────────────────────────────────────────────── */
+.dayAnalysisGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+/* ─── Top Products in Day ────────────────────────────────────────────────── */
+.topProductsList { display: flex; flex-direction: column; gap: 8px; }
+.topProductRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topProductRank {
+  font-size: 11px;
+  color: var(--text-secondary);
+  width: 22px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.topProductInfo { flex: 1; min-width: 0; }
+.topProductName {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.topProductBar {
+  height: 5px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.topProductFill {
+  height: 100%;
+  border-radius: 3px;
+  min-width: 4px;
+}
+.topProductStats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+}
+.topProductRev   { font-size: 12px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.topProductUnits { font-size: 11px; color: var(--text-secondary); }
+
+/* ─── Split Grid ─────────────────────────────────────────────────────────── */
+.splitGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 0;
+}
+.doughnutWrap { height: 220px; }
+
+/* ─── Gender Bars ────────────────────────────────────────────────────────── */
+.genderList { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+.genderRow  { display: flex; align-items: center; gap: 10px; }
+.genderLabel { font-size: 13px; color: var(--text-secondary); width: 90px; flex-shrink: 0; }
+.genderBarWrap {
+  flex: 1;
+  height: 10px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.genderBar { height: 100%; border-radius: 5px; min-width: 4px; transition: width 0.5s; }
+.genderStats  { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0; }
+.genderRev    { font-size: 12px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.genderUnits  { font-size: 11px; color: var(--text-secondary); }
+
+/* ─── Day Table ──────────────────────────────────────────────────────────── */
+.dayTable { border-top: 1px solid var(--border); padding-top: 16px; }
+.dayTableTitle {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+/* ─── Generic Table ──────────────────────────────────────────────────────── */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tbl th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  padding: 0 8px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.tbl td {
+  padding: 9px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+.tbl tr:last-child td { border-bottom: none; }
+.tblRight { text-align: right !important; }
+.tblMuted { color: var(--text-secondary) !important; }
+.tblProduct { font-weight: 500; }
+
+.tblPeakRow td { background: rgba(79,142,247,0.06); }
+.tblPeakBadge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 4px;
+  padding: 1px 5px;
+  vertical-align: middle;
+}
+
+.genderPill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid;
+}
+
+/* ─── Products Expand ────────────────────────────────────────────────────── */
+.expandBtn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-top: 4px;
+  border-radius: 0 0 14px 14px;
+}
+.expandBtn:hover { background: var(--accent-dim); }
+
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .statGrid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .statGrid        { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dayAnalysisGrid { grid-template-columns: 1fr; }
+  .splitGrid       { grid-template-columns: 1fr; }
+  .peakRevenue     { font-size: 32px; }
+}
+@media (max-width: 480px) {
+  .statGrid  { grid-template-columns: 1fr; }
+  .statValue { font-size: 22px; }
+}
