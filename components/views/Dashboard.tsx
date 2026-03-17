@@ -250,18 +250,18 @@ export default function Dashboard({ onNavigate }: { onNavigate: (v: View) => voi
                 datasets: [{
                   data: summary.byCategory.map(c => c.revenue),
                   backgroundColor: catColors,
-                  borderWidth: 2,
-                  borderColor: 'var(--bg-surface)',
+                  borderWidth: 3,
+                  borderColor: '#161a23',
                 }],
               }}
               options={{
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '60%',
+                cutout: '55%',
                 plugins: {
                   legend: {
-                    position: 'right',
-                    labels: { color: '#8892a4', font: { size: 11 }, padding: 12, usePointStyle: true, pointStyleWidth: 8 },
+                    position: 'bottom',
+                    labels: { color: '#8892a4', font: { size: 11 }, padding: 16, boxWidth: 12, boxHeight: 12 },
                   },
                   tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmtR(ctx.raw as number)}` } },
                 },

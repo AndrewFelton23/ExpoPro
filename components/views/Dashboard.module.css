@@ -276,7 +276,7 @@
   gap: 14px;
   margin-bottom: 0;
 }
-.doughnutWrap { height: 220px; }
+.doughnutWrap { height: 300px; }
 
 /* ─── Gender Bars ────────────────────────────────────────────────────────── */
 .genderList { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
