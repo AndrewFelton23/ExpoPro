@@ -4,7 +4,8 @@ import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import * as db from '@/lib/db'
 import { genId } from '@/lib/utils'
-import type { Product, GoalSettings, Expo, ProcessedData } from '@/lib/types'
+import type { Product, GoalSettings, Expo, ProcessedData, StockItem } from '@/lib/types'
+import type { EventType } from '@/lib/eventTypes'
 
 export type ToastType = 'success' | 'error' | 'milestone'
 interface ToastState { msg: string; type: ToastType; id: number }
@@ -25,6 +26,13 @@ interface AppContextValue {
   saveExpo: (id: string, name: string, data: ProcessedData, mode: 'new' | 'overwrite' | 'merge') => Promise<void>
   deleteExpo: (id: string) => Promise<void>
   renameExpo: (id: string, name: string) => Promise<void>
+
+  // Expos (stock)
+  addStockToExpo: (expoId: string, stockItems: StockItem[]) => Promise<void>
+  setExpoFieldSize: (expoId: string, fieldSize: number | null) => Promise<void>
+  setExpoEventType: (expoId: string, eventType: EventType | null) => Promise<void>
+  setExpoDate: (expoId: string, date: string | null) => Promise<void>
+  saveStockNameMap: (expoId: string, nameMap: Record<string, string>) => Promise<void>
 
   // Products
   products: Product[]
@@ -184,6 +192,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (expo) await db.upsertExpo({ ...expo, name })
   }, [])
 
+  const addStockToExpo = useCallback(async (expoId: string, stockItems: StockItem[]) => {
+    const expo = exposRef.current.find(e => e.id === expoId)
+    if (!expo) return
+    const updated: Expo = { ...expo, data: { ...expo.data, stockItems } }
+    setExpos(prev => prev.map(e => e.id === expoId ? updated : e))
+    await db.upsertExpo(updated)
+  }, [])
+
+  const setExpoFieldSize = useCallback(async (expoId: string, fieldSize: number | null) => {
+    const expo = exposRef.current.find(e => e.id === expoId)
+    if (!expo) return
+    const updated: Expo = { ...expo, data: { ...expo.data, fieldSize: fieldSize ?? undefined } }
+    setExpos(prev => prev.map(e => e.id === expoId ? updated : e))
+    await db.upsertExpo(updated)
+  }, [])
+
+  const setExpoEventType = useCallback(async (expoId: string, eventType: EventType | null) => {
+    const expo = exposRef.current.find(e => e.id === expoId)
+    if (!expo) return
+    const updated: Expo = { ...expo, data: { ...expo.data, eventType: eventType ?? undefined } }
+    setExpos(prev => prev.map(e => e.id === expoId ? updated : e))
+    await db.upsertExpo(updated)
+  }, [])
+
+  const saveStockNameMap = useCallback(async (expoId: string, nameMap: Record<string, string>) => {
+    const expo = exposRef.current.find(e => e.id === expoId)
+    if (!expo) return
+    const updated: Expo = { ...expo, data: { ...expo.data, stockNameMap: nameMap } }
+    setExpos(prev => prev.map(e => e.id === expoId ? updated : e))
+    await db.upsertExpo(updated)
+  }, [])
+
+  const setExpoDate = useCallback(async (expoId: string, date: string | null) => {
+    const expo = exposRef.current.find(e => e.id === expoId)
+    if (!expo) return
+    const updated: Expo = { ...expo, data: { ...expo.data, eventDate: date ?? undefined } }
+    setExpos(prev => prev.map(e => e.id === expoId ? updated : e))
+    await db.upsertExpo(updated)
+  }, [])
+
   // ─── Products ──────────────────────────────────────────────────────────────
 
   const addProduct = useCallback(async (data: Omit<Product, 'id'>): Promise<Product> => {
@@ -213,8 +261,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={{
       user, loadingAuth, loadingData, signIn, signUp, signOut,
-      expos, activeExpo, setActiveExpoId, saveExpo, deleteExpo, renameExpo,
+      expos, activeExpo, setActiveExpoId, saveExpo, deleteExpo, renameExpo, addStockToExpo,
       products, addProduct, updateProduct, deleteProduct,
+      setExpoFieldSize, setExpoEventType, setExpoDate, saveStockNameMap,
       toast, showToast,
       goal, setGoal,
     }}>

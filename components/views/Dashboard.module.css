@@ -58,8 +58,108 @@
 }
 .metaDot { opacity: 0.4; }
 
+/* Field size inline editor */
+.fieldSizeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+  line-height: 1.6;
+}
+.fieldSizeBtn:hover { border-color: var(--accent); color: var(--accent); }
+.fieldSizeEdit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fieldSizeInput {
+  width: 110px;
+  background: var(--bg-surface);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+}
+.fieldSizeHint {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+/* Event type dropdown */
+.eventTypeWrap {
+  position: relative;
+}
+.eventTypeDropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  min-width: 320px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+.eventTypeOption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s;
+}
+.eventTypeOption:hover { background: var(--bg-main); border-color: var(--border); }
+.eventTypeOptionActive { background: var(--accent-dim); border-color: var(--accent); }
+.eventTypeOptionLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.eventTypeOptionActive .eventTypeOptionLabel { color: var(--accent); }
+.eventTypeOptionSub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.eventTypeClear {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding: 6px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.12s;
+  text-align: center;
+}
+.eventTypeClear:hover { color: var(--text-primary); }
+
 /* ─── Section Title ──────────────────────────────────────────────────────── */
 .sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
@@ -372,6 +472,211 @@
   border-radius: 0 0 14px 14px;
 }
 .expandBtn:hover { background: var(--accent-dim); }
+
+/* ─── Stock Upload Button ────────────────────────────────────────────────── */
+.stockUploadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.stockUploadBtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.stockUploadBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.stockSpinner {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ─── Stock Empty ─────────────────────────────────────────────────────────── */
+.stockEmpty {
+  background: var(--bg-surface);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+/* ─── Stock Summary Chips ─────────────────────────────────────────────────── */
+.stockSummaryRow {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.stockSummaryChip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 120px;
+}
+.stockChipRed { border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.05); }
+.stockSummaryVal { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+.stockSummaryLbl { font-size: 11px; color: var(--text-secondary); }
+
+/* ─── Sell-through bar ────────────────────────────────────────────────────── */
+.sellThroughCell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.sellThroughBar {
+  width: 60px;
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.sellThroughFill {
+  height: 100%;
+  border-radius: 3px;
+  min-width: 2px;
+}
+
+/* ─── Status badges ───────────────────────────────────────────────────────── */
+.soldOutBadge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(248,113,113,0.12);
+  color: #f87171;
+  border: 1px solid rgba(248,113,113,0.25);
+  white-space: nowrap;
+}
+.inStockBadge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(52,211,153,0.1);
+  color: #34d399;
+  border: 1px solid rgba(52,211,153,0.2);
+  white-space: nowrap;
+}
+.tblDanger { color: #f87171 !important; font-weight: 600; }
+
+/* ─── Conflict styles ─────────────────────────────────────────────────────── */
+
+.conflictBanner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #f87171 10%, transparent);
+  border: 1px solid color-mix(in srgb, #f87171 35%, transparent);
+  color: #f87171;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.stockChipConflict {
+  border-color: rgba(248,113,113,0.4) !important;
+  background: rgba(248,113,113,0.08) !important;
+}
+.stockChipConflict .stockSummaryVal { color: #f87171; }
+.stockChipWarn {
+  border-color: rgba(251,191,36,0.4) !important;
+  background: rgba(251,191,36,0.08) !important;
+}
+.stockChipWarn .stockSummaryVal { color: #fbbf24; }
+.tblConflictRow td { background: rgba(248,113,113,0.05) !important; }
+.tblConflictVal { color: #f87171 !important; font-weight: 700; }
+.overSoldDelta {
+  font-size: 11px;
+  color: #f87171;
+  font-weight: 700;
+  background: rgba(248,113,113,0.15);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 4px;
+}
+.conflictBadge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(248,113,113,0.15);
+  border: 1px solid rgba(248,113,113,0.4);
+  color: #f87171;
+  font-size: 11px;
+  font-weight: 700;
+}
+.stockNameHint {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* ─── Unmatched sections ──────────────────────────────────────────────────── */
+
+.unmatchedSection {
+  margin-top: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.unmatchedTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 6px;
+}
+.unmatchedHint {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.unmatchedList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.unmatchedChipWarn {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(251,191,36,0.35);
+  background: rgba(251,191,36,0.08);
+  color: #fbbf24;
+  font-size: 12px;
+  font-weight: 500;
+}
+.unmatchedChip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-main);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 1024px) {

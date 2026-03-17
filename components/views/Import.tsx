@@ -127,11 +127,21 @@ export default function Import({ onNavigate }: Props) {
         >
           <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" onChange={onFileChange} hidden />
           <div className={styles.dropIcon}>
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="12" y1="18" x2="12" y2="12"/>
-              <line x1="9" y1="15" x2="15" y2="15"/>
+            {/* Card / POS machine icon */}
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+              {/* Machine body */}
+              <rect x="4" y="2" width="16" height="20" rx="2"/>
+              {/* Screen */}
+              <rect x="6.5" y="4.5" width="11" height="6" rx="1" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1"/>
+              {/* Card slot */}
+              <line x1="7" y1="13.5" x2="17" y2="13.5"/>
+              {/* Keypad dots */}
+              <circle cx="8.5" cy="16" r="0.7" fill="currentColor"/>
+              <circle cx="12" cy="16" r="0.7" fill="currentColor"/>
+              <circle cx="15.5" cy="16" r="0.7" fill="currentColor"/>
+              <circle cx="8.5" cy="18.5" r="0.7" fill="currentColor"/>
+              <circle cx="12" cy="18.5" r="0.7" fill="currentColor"/>
+              <circle cx="15.5" cy="18.5" r="0.7" fill="currentColor"/>
             </svg>
           </div>
           <div className={styles.dropTitle}>{dragging ? 'Drop to import' : 'Drop your Yoco export here'}</div>

@@ -207,7 +207,6 @@ function processBuffer(buffer: Buffer): ProcessedData {
       const topProducts = Array.from(d.products.entries())
         .map(([baseName, v]) => ({ baseName, ...v }))
         .sort((a, b) => b.revenue - a.revenue)
-        .slice(0, 8)
 
       const byCategory = Array.from(d.categories.entries())
         .map(([category, v]) => ({ category, ...v }))

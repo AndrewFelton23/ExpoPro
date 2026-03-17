@@ -57,6 +57,34 @@ export interface DayData {
   byCategory: { category: string; units: number; revenue: number }[]
 }
 
+export interface StockItem {
+  sku: string
+  baseName: string
+  colour: string
+  category: string
+  totalQty: number
+  sizeBreakdown: Record<string, number>
+  expoRSP: number
+}
+
+export interface SelloutInfo {
+  baseName: string        // matched name from sales data
+  stockName: string       // original name from stocklist
+  totalStock: number
+  totalSold: number
+  remaining: number       // negative when oversold
+  sellThroughPct: number  // can exceed 100 when oversold
+  soldOutDay: string | null
+  soldOutDayLabel: string | null
+  conflict: 'oversold' | null
+}
+
+export interface StockReport {
+  sellouts: SelloutInfo[]
+  unmatchedStock: string[]  // stocklist names with no sales match
+  unmatchedSales: string[]  // sold product names not found in stocklist
+}
+
 export interface ProcessedData {
   products: ProcessedProduct[]
   allSizes: string[]
@@ -69,6 +97,11 @@ export interface ProcessedData {
     byGender: { gender: string; units: number; revenue: number }[]
     topSellers: { baseName: string; totalUnits: number; totalRevenue: number; gender: string }[]
   }
+  stockItems?: StockItem[]
+  stockNameMap?: Record<string, string>  // salesBaseName → stockBaseName (manual matches)
+  fieldSize?: number          // number of registered participants at this expo
+  eventType?: import('./eventTypes').EventType
+  eventDate?: string          // user-set event date label, e.g. "12–14 April 2026"
 }
 
 export interface Expo {

@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Expo, Product, GoalSettings, ProcessedData, DayData, ProcessedProduct } from './types'
+import type { Expo, Product, GoalSettings, ProcessedData, DayData, ProcessedProduct, StockItem } from './types'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -144,4 +144,105 @@ export function mergeExpoData(existing: ProcessedData, incoming: ProcessedData):
       topSellers,
     },
   }
+}
+
+export function computeSellouts(
+  stockItems: StockItem[],
+  days: import('./types').DayData[],
+  products: import('./types').ProcessedProduct[],
+  nameMap?: Record<string, string>,   // salesBaseName → stockBaseName
+): import('./types').StockReport {
+  function norm(s: string): string {
+    return s.toLowerCase()
+      .replace(/men's|men\u2019s/g, 'mens').replace(/\bmns\b/g, 'mens')
+      .replace(/ladies'/g, 'ladies').replace(/\blds\b/g, 'ladies')
+      .replace(/[''`]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
+  }
+
+  // Aggregate stock by normalised base name (sum across colours)
+  const stockMap = new Map<string, { totalQty: number; stockName: string }>()
+  for (const item of stockItems) {
+    const key = norm(item.baseName)
+    const ex = stockMap.get(key)
+    if (ex) ex.totalQty += item.totalQty
+    else stockMap.set(key, { totalQty: item.totalQty, stockName: item.baseName })
+  }
+
+  const matchedSalesKeys = new Set<string>()
+  const results: import('./types').SelloutInfo[] = []
+
+  // Build a reverse lookup from norm(stockBaseName) → normSalesName using the manual map
+  const manualStockToSales = new Map<string, string>()
+  if (nameMap) {
+    for (const [salesName, stockName] of Object.entries(nameMap)) {
+      manualStockToSales.set(norm(stockName), norm(salesName))
+    }
+  }
+
+  for (const [normName, stock] of Array.from(stockMap)) {
+    // Check manual match first, then fall back to auto normalised match
+    const mappedSalesNorm = manualStockToSales.get(normName)
+    const matched = mappedSalesNorm
+      ? products.find(p => norm(p.baseName) === mappedSalesNorm)
+      : products.find(p => norm(p.baseName) === normName)
+
+    if (!matched) {
+      // Stock item has no sales match — tracked as unmatchedStock below
+      continue
+    }
+
+    matchedSalesKeys.add(norm(matched.baseName))
+
+    const totalSold   = matched.totalUnits
+    const totalStock  = stock.totalQty
+    const remaining   = totalStock - totalSold          // allow negative
+    const sellThroughPct = totalStock > 0 ? (totalSold / totalStock) * 100 : 0  // allow > 100
+    const conflict: import('./types').SelloutInfo['conflict'] = totalSold > totalStock ? 'oversold' : null
+
+    let soldOutDay: string | null = null
+    let soldOutDayLabel: string | null = null
+
+    if (totalSold >= totalStock) {
+      let cumulative = 0
+      for (const day of days) {
+        const dp = day.topProducts.find(p => norm(p.baseName) === normName)
+        if (dp) {
+          cumulative += dp.units
+          if (cumulative >= totalStock) {
+            soldOutDay = day.date; soldOutDayLabel = day.label; break
+          }
+        }
+      }
+      if (!soldOutDay && days.length > 0) {
+        soldOutDay = days[days.length - 1].date
+        soldOutDayLabel = days[days.length - 1].label
+      }
+    }
+
+    results.push({
+      baseName: matched.baseName,
+      stockName: stock.stockName,
+      totalStock, totalSold, remaining, sellThroughPct,
+      soldOutDay, soldOutDayLabel, conflict,
+    })
+  }
+
+  // Sort: conflicts first, then by sell-through desc
+  results.sort((a, b) => {
+    if (a.conflict && !b.conflict) return -1
+    if (!a.conflict && b.conflict) return 1
+    return b.sellThroughPct - a.sellThroughPct
+  })
+
+  // Stocklist items with no matching sales product
+  const unmatchedStock = Array.from(stockMap.entries())
+    .filter(([normName]) => !products.find(p => norm(p.baseName) === normName))
+    .map(([, s]) => s.stockName)
+
+  // Sold products not present in stocklist at all
+  const unmatchedSales = products
+    .filter(p => !stockMap.has(norm(p.baseName)))
+    .map(p => p.baseName)
+
+  return { sellouts: results, unmatchedStock, unmatchedSales }
 }

@@ -3,8 +3,9 @@ import './globals.css'
 import { AppProvider } from '@/context/AppContext'
 
 export const metadata: Metadata = {
-  title: 'Graphly — Sales Tracker',
-  description: 'Track your running expo sales in real time',
+  title: 'ExpoPro — Expo Analytics',
+  description: 'Track your expo sales and analyse Yoco data in real time',
+  icons: { icon: '/icon.svg' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -13,7 +13,13 @@ export function fmtTime(ts: number): string {
 
 export function genId(): string {
   try { return crypto.randomUUID() }
-  catch { return Date.now().toString(36) + Math.random().toString(36).slice(2) }
+  catch {
+    // UUID v4 fallback
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16)
+    })
+  }
 }
 
 export const CAT_COLOR: Record<Category, string> = {
